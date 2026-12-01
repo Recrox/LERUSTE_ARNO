@@ -1,4 +1,4 @@
-import { LayoutGrid, FolderGit2, Dumbbell, HeartPulse, House, Car, Landmark, Target, ChartColumn, Wallet, ShieldCheck } from 'lucide-react';
+import { LayoutGrid, FolderGit2, Dumbbell, HeartPulse, House, Car, Landmark, Target, ChartColumn, Wallet, ShieldCheck, Bot } from 'lucide-react';
 
 export const navItems = [
   { href: '#/', icon: LayoutGrid, label: 'Vue d’ensemble' },
@@ -11,5 +11,6 @@ export const navItems = [
   { href: '#/objectifs', icon: Target, label: 'Objectifs' },
   { href: '#/analytics', icon: ChartColumn, label: 'Analytics' },
   { href: '#/portefeuille', icon: Wallet, label: 'Portefeuille' },
+  { href: '#/claude', icon: Bot, label: 'Claude' },
   { href: '#/roles', icon: ShieldCheck, label: 'Rôles et permissions' },
 ];

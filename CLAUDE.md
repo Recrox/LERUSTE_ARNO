@@ -19,6 +19,7 @@ Règles obligatoires : lire et appliquer [outils.md](outils.md) avant tout déve
 - Données : `src/data.js` (portefeuille Revolut et projets réels, le reste en démo), `src/sport.js` (exercices + formules), `src/training.js` (programmes, pictogrammes, guide), `src/health.js` (santé), `src/money/` (comptabilité + fiscalité belge), `src/cars.js` (voitures : problèmes, coûts, rappels), `src/house/` (maison).
 - Les données saisies (séance, santé, compta, objectifs, finitions) sont en localStorage via `usePersisted`, rien côté serveur.
 - Pages dans `src/pages/` (routage par hash dans `App.jsx`, entrées de menu dans `src/nav.js`) ; cartes dans `src/components/`.
+- Onglet Claude : `npm run claude` relit `~/.claude.json` et `~/.claude/projects/**/*.jsonl` et écrit `src/claude-usage.json` (compteurs seulement), à relancer avant `npm run deploy`.
 - `npm run check` : tests des formules, du portefeuille et de la cohérence du plan. `npm run deploy` : build + Cloudflare Workers.
 - La 3D (three.js) est chargée à la demande dans `src/house/House3D.jsx`.
 - Couleurs = tokens `@theme` dans `src/index.css` (pas de hex dans les composants).

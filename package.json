@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "check": "node scripts/check.mjs && node scripts/check-more.mjs"
+    "check": "node scripts/check.mjs && node scripts/check-more.mjs",
+    "claude": "node scripts/claude-usage.mjs"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",

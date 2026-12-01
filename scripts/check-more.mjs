@@ -90,3 +90,14 @@ assert.ok(rem.some((t) => t.startsWith('Échéance de l’assurance : date pass�
 assert.ok(rem.some((t) => t.includes('Aucun entretien')));
 assert.ok(rem.some((t) => t.includes('1 problème urgent')));
 console.log('check sport, santé, compta, voitures ok');
+
+// ---- Claude : coût équivalent API ----
+{
+  const { requestCost } = await import('./claude-usage.mjs');
+  const price = { inputTokens: 4, outputTokens: 20, promptCacheWriteTokens: 5, promptCacheWrite1hTokens: 8, promptCacheReadTokens: 0.2, webSearchRequests: 0.01, fast: { inputTokens: 8, outputTokens: 40 } };
+  const u = { input_tokens: 1e6, output_tokens: 1e6, cache_read_input_tokens: 1e6, cache_creation_input_tokens: 2e6, cache_creation: { ephemeral_5m_input_tokens: 1e6, ephemeral_1h_input_tokens: 1e6 } };
+  assert.equal(requestCost(u, price), 4 + 20 + 0.2 + 5 + 8);
+  assert.equal(requestCost({ ...u, speed: 'fast' }, price), 8 + 40 + 0.2 + 5 + 8);
+  assert.equal(requestCost({ input_tokens: 1e6, cache_creation_input_tokens: 1e6 }, price), 4 + 5); // ancien format sans détail 5 min / 1 h
+  assert.equal(requestCost(u, undefined), 0);
+}

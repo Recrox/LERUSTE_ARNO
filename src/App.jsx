@@ -13,12 +13,13 @@ import Goals from './pages/Goals.jsx';
 import Health from './pages/Health.jsx';
 import Money from './pages/Money.jsx';
 import Cars from './pages/Cars.jsx';
+import Claude from './pages/Claude.jsx';
 import { navItems } from './nav.js';
 
 // Routage par hash : aucun routeur à installer et ça marche tel quel sur un hébergement statique.
 const pages = {
   '#/projets': Projects, '#/sport': Sport, '#/sante': Health, '#/maison': House, '#/compta': Money, '#/voitures': Cars, '#/objectifs': Goals,
-  '#/analytics': Analytics, '#/portefeuille': Portfolio, '#/roles': Roles,
+  '#/analytics': Analytics, '#/portefeuille': Portfolio, '#/claude': Claude, '#/roles': Roles,
 };
 
 export default function App() {
