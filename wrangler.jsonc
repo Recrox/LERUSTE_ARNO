@@ -2,12 +2,16 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "arno-dashboard",
   "compatibility_date": "2026-11-19",
+  // worker.js ne tourne que pour /api/* (données Claude authentifiées), le reste est servi en statique.
+  "main": "worker.js",
   "observability": {
     "enabled": true
   },
   // Site statique : dist/ est produit par `npm run build`.
   "assets": {
     "directory": "dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "single-page-application"
   }
 }

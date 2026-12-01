@@ -1,6 +1,6 @@
 // Agrège l'utilisation locale de Claude Code (~/.claude) dans src/claude-usage.json. Lancé par `npm run claude`.
 // Ne garde que des compteurs : aucun texte de conversation, aucun email, aucun identifiant de compte.
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -124,8 +124,10 @@ function main() {
     versions: Object.entries(versions).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([v, n]) => ({ version: v, requests: n })),
     unpricedModels: [...unknownPrice],
   };
-  writeFileSync(new URL('../src/claude-usage.json', import.meta.url), JSON.stringify(out, null, 1));
-  console.log(`${out.total.requests} requêtes, ${out.total.sessions} sessions, ${out.total.cost.toFixed(2)} $ équivalent API → src/claude-usage.json`);
+  // private/ : hors git (dépôt public), embarqué dans worker.js et servi seulement après authentification.
+  mkdirSync(new URL('../private/', import.meta.url), { recursive: true });
+  writeFileSync(new URL('../private/claude-usage.json', import.meta.url), JSON.stringify(out, null, 1));
+  console.log(`${out.total.requests} requêtes, ${out.total.sessions} sessions, ${out.total.cost.toFixed(2)} $ équivalent API → private/claude-usage.json`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) main();

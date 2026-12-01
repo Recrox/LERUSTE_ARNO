@@ -1,12 +1,11 @@
-import { useState } from 'react';
-import { Bot, RefreshCw, Check, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Bot, RefreshCw, Check, X, Lock } from 'lucide-react';
 import { Card, CardTitle } from '../components/Card.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Tabs, { TabPanel } from '../components/Tabs.jsx';
 import usePersisted from '../usePersisted.js';
 import { money, isoDate } from '../format.js';
-import { field } from '../ui.js';
-import data from '../claude-usage.json';
+import { field, btnPrimary } from '../ui.js';
 
 const usd = (n) => money(n, 'USD');
 const compact = (n) => n.toLocaleString('fr-FR', { notation: 'compact', maximumFractionDigits: 1 });
@@ -26,9 +25,39 @@ const restrictionNames = {
 const entryNames = { 'claude-vscode': 'VS Code', 'claude-desktop': 'Claude Desktop', cli: 'Terminal' };
 const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
-const { license: lic, total: t } = data;
-const cacheRate = t.cacheRead / (t.cacheRead + t.cacheWrite + t.input);
-const activeDays = data.byDay.filter((d) => d.requests > 0).length;
+// Données chargées une fois derrière l'authentification du Worker, puis lues par tous les sous-composants.
+let data, lic, t, cacheRate, activeDays;
+function setData(json) {
+  data = json;
+  ({ license: lic, total: t } = data);
+  cacheRate = t.cacheRead / (t.cacheRead + t.cacheWrite + t.input);
+  activeDays = data.byDay.filter((d) => d.requests > 0).length;
+}
+
+// Le navigateur affiche sa fenêtre identifiant / mot de passe sur le 401 du Worker (worker.js).
+export default function Claude() {
+  const [state, setState] = useState(data ? 'ok' : 'loading');
+  useEffect(() => {
+    if (data) return;
+    fetch('/api/claude', { method: 'POST' }) // POST : les assets ne répondent qu'au GET, donc toujours le Worker
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((json) => { setData(json); setState('ok'); })
+      .catch((status) => setState(status === 401 ? 'denied' : 'error'));
+  }, []);
+  if (state === 'ok') return <Dashboard />;
+  return (
+    <>
+      <PageHeader title="Claude" subtitle="Utilisation de Claude Code" />
+      <Card className="text-center">
+        <Lock size={28} className="mx-auto text-muted" aria-hidden="true" />
+        <p className="mt-2 text-sm" role="status">
+          {state === 'loading' ? 'Connexion…' : state === 'denied' ? 'Accès refusé : identifiant ou mot de passe incorrect' : 'Données indisponibles : lance npm run claude puis redéploie'}
+        </p>
+        {state === 'denied' && <button onClick={() => location.reload()} className={`${btnPrimary} mt-4`}>Réessayer</button>}
+      </Card>
+    </>
+  );
+}
 
 function Bars({ rows, value, label, format }) {
   const max = Math.max(1, ...rows.map(value));
@@ -237,7 +266,7 @@ function License() {
   );
 }
 
-export default function Claude() {
+function Dashboard() {
   const [tab, setTab] = useState('overview');
   const [seatPrice, setSeatPrice] = usePersisted('claude-seat-price', '');
   const months = Math.max(1, (Date.now() - new Date(lic.firstTokenDate)) / (30.44 * 86400000));
